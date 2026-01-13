@@ -1,0 +1,157 @@
+-- Math Murder Helper v2.1
+-- Script by muzascript
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+local player = Players.LocalPlayer
+
+-- ===== NOTIFICATION =====
+pcall(function()
+	StarterGui:SetCore("SendNotification",{
+		Title = "muzascript",
+		Text = "Math Murder Helper Loaded",
+		Duration = 4
+	})
+end)
+
+-- ===== GUI =====
+local gui = Instance.new("ScreenGui")
+gui.Name = "muzascript_mathmurder"
+pcall(function()
+	gui.Parent = game.CoreGui
+end)
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,230,0,110)
+frame.Position = UDim2.new(0.05,0,0.35,0)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+
+-- ===== TITLE BAR =====
+local titleBar = Instance.new("Frame", frame)
+titleBar.Size = UDim2.new(1,0,0,24)
+titleBar.BackgroundColor3 = Color3.fromRGB(30,30,30)
+titleBar.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", titleBar)
+title.Size = UDim2.new(1,-48,1,0)
+title.Text = "Math Murder Helper"
+title.TextScaled = true
+title.TextColor3 = Color3.fromRGB(0,255,120)
+title.BackgroundTransparency = 1
+
+-- MINIMIZE BUTTON
+local minBtn = Instance.new("TextButton", titleBar)
+minBtn.Size = UDim2.new(0,24,0,24)
+minBtn.Position = UDim2.new(1,-48,0,0)
+minBtn.Text = "–"
+minBtn.TextScaled = true
+minBtn.BackgroundColor3 = Color3.fromRGB(45,45,45)
+minBtn.TextColor3 = Color3.new(1,1,1)
+minBtn.BorderSizePixel = 0
+
+-- CLOSE BUTTON
+local closeBtn = Instance.new("TextButton", titleBar)
+closeBtn.Size = UDim2.new(0,24,0,24)
+closeBtn.Position = UDim2.new(1,-24,0,0)
+closeBtn.Text = "X"
+closeBtn.TextScaled = true
+closeBtn.BackgroundColor3 = Color3.fromRGB(70,30,30)
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.BorderSizePixel = 0
+
+-- ===== CONTENT =====
+local soalLabel = Instance.new("TextLabel", frame)
+soalLabel.Position = UDim2.new(0,5,0,30)
+soalLabel.Size = UDim2.new(1,-10,0,28)
+soalLabel.Text = "Soal: -"
+soalLabel.TextScaled = true
+soalLabel.TextWrapped = true
+soalLabel.TextColor3 = Color3.new(1,1,1)
+soalLabel.BackgroundTransparency = 1
+
+local jawabLabel = Instance.new("TextLabel", frame)
+jawabLabel.Position = UDim2.new(0,5,0,60)
+jawabLabel.Size = UDim2.new(1,-10,0,28)
+jawabLabel.Text = "Jawaban: -"
+jawabLabel.TextScaled = true
+jawabLabel.TextColor3 = Color3.fromRGB(0,255,120)
+jawabLabel.BackgroundTransparency = 1
+
+-- ===== FOOTER / CREDIT =====
+local footer = Instance.new("Frame", frame)
+footer.Size = UDim2.new(1,0,0,18)
+footer.Position = UDim2.new(0,0,1,-18)
+footer.BackgroundColor3 = Color3.fromRGB(25,25,25)
+footer.BorderSizePixel = 0
+
+local credit = Instance.new("TextLabel", footer)
+credit.Size = UDim2.new(1,0,1,0)
+credit.Text = "made by muzascript"
+credit.TextScaled = true
+credit.TextColor3 = Color3.fromRGB(150,150,150)
+credit.BackgroundTransparency = 1
+
+-- ===== SOLVER =====
+local function round(n)
+	return math.floor(n + 0.5)
+end
+
+local function solveMath(text)
+	text = text:gsub(" ", "")
+	text = text:gsub("=", "")
+	text = text:gsub("x","*")
+	text = text:gsub("÷","/")
+
+	local a,op,b = text:match("(%-?%d+)([%+%-%*/])(%-?%d+)")
+	if not a then return nil end
+
+	a,b = tonumber(a), tonumber(b)
+	if op == "+" then return a+b end
+	if op == "-" then return a-b end
+	if op == "*" then return a*b end
+	if op == "/" then
+		if b == 0 then return nil end
+		return round(a/b)
+	end
+end
+
+-- ===== LOOP =====
+task.spawn(function()
+	while task.wait(0.3) do
+		local soal
+		for _,v in pairs(workspace:GetDescendants()) do
+			if v:IsA("TextLabel") and v.Text:find("=") then
+				soal = v.Text
+				break
+			end
+		end
+
+		if not soal then
+			soalLabel.Text = "Soal: -"
+			jawabLabel.Text = "Jawaban: -"
+		else
+			soalLabel.Text = "Soal: "..soal
+			local hasil = solveMath(soal)
+			jawabLabel.Text = hasil and ("Jawaban: "..hasil) or "Jawaban: ?"
+		end
+	end
+end)
+
+-- ===== BUTTON LOGIC =====
+local minimized = false
+
+minBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	soalLabel.Visible = not minimized
+	jawabLabel.Visible = not minimized
+	footer.Visible = not minimized
+	frame.Size = minimized and UDim2.new(0,230,0,24) or UDim2.new(0,230,0,110)
+	minBtn.Text = minimized and "+" or "–"
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
